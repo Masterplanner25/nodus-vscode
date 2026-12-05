@@ -6,3 +6,5 @@ tsconfig.json
 **/*.map
 images/icon.svg
 *.py
+CLAUDE.md
+Session Handoff Summary.md
