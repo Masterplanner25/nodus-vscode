@@ -10,6 +10,27 @@
   `markdown-it` and `linkify-it`, and update the other dev dependencies. **Building
   the extension now needs Node 22 or later.** No change to editor behaviour.
 
+## [0.1.5] — 2026-08-29
+
+*Reconstructed 2026-12-05 from `git log 31d9978..271d36d` (no version tags exist
+for 0.1.1 to 0.1.6); these are the commits' own descriptions, dated by the release commit.*
+
+- Highlight `extern`, the host-surface declaration keyword added in nodus-lang 5.7.0
+  ([nodus-lang#489](https://github.com/Masterplanner25/Nodus/issues/489)), grouped
+  with `let`/`fn`/`import`/`export`. Committed after 0.1.4 and first published here.
+- Highlight `compensates`
+  ([nodus-lang#577](https://github.com/Masterplanner25/Nodus/issues/577)), grouped
+  with the workflow DSL words it appears beside in a step header.
+
+## [0.1.4] — 2026-08-28
+
+*Reconstructed 2026-12-05 from `git log 8f1978b..31d9978`; these are the commits'
+own descriptions, dated by the release commit.*
+
+- Highlight `each` (nodus-lang 5.6.0,
+  [nodus-lang#480](https://github.com/Masterplanner25/Nodus/issues/480)):
+  `step render each page in discover { ... }` rendered `each` as a plain identifier.
+
 ## [0.1.3] — 2026-08-19
 
 - Highlight `when`, the step guard keyword added in nodus-lang

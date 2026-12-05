@@ -1,20 +1,20 @@
 # Nodus Language Support
 
-> **Status:** v0.1.0 — published on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=MasterplanInfiniteWeave.nodus-vscode).
+> **Status:** v0.1.6 — published on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=MasterplanInfiniteWeave.nodus-lang).
 
 VS Code extension for [Nodus](https://github.com/Masterplanner25/Nodus) — a workflow and scripting language for AI-native applications.
 
 ## Features
 
 - **Syntax highlighting** for `.nd` files — keywords, DSL blocks, string interpolation, integer suffix (`42i`), both `//` and `#` comments
-- **Code snippets** — `fn`, `workflow`, `goal`, `step`, `tryc`, `spawn`, and more (23 total)
-- **Diagnostics** — syntax and import errors shown as squiggly lines as you type
+- **Code snippets** — `fn`, `workflow`, `goal`, `step`, `tryc`, `spawn`, and more (24 total)
+- **Diagnostics** — errors shown as squiggly lines, from the language server (`nodus lsp`); if it does not start, from `nodus check` when a file is opened or saved
 - **Run File** — press `Ctrl+Alt+N` or click `▶ Nodus` in the status bar
 - **Format File** — runs `nodus fmt` via right-click or the Command Palette
 - **Debug** — press `Ctrl+Alt+D` or `F5` to launch the DAP debugger (`nodus dap`); supports breakpoints and step-through
-- **Hover docs** — hover over any variable or function to see its type or signature
-- **Go to Definition** — press `F12` to jump to where a symbol is defined
-- **Completions** — `Ctrl+Space` shows functions, variables, keywords, and stdlib module names
+- **Hover docs** — hover over any variable or function to see its type or signature (language server)
+- **Go to Definition** — press `F12` to jump to where a symbol is defined (language server)
+- **Completions** — `Ctrl+Space` shows functions, variables, keywords, and stdlib module names (language server)
 
 ## Requirements
 
@@ -24,7 +24,10 @@ Install Nodus:
 pip install nodus-lang
 ```
 
-Verify: `nodus --version` should print `5.x.x`.
+Verify: `nodus --version` prints the installed version, for example `Nodus 6.2.0`.
+
+The extension runs whatever `nodus` is on `PATH` (or `nodus.executablePath`), so the
+language server, debugger and formatter are the ones in your installed nodus-lang.
 
 ## Commands
 
@@ -34,7 +37,7 @@ Verify: `nodus --version` should print `5.x.x`.
 | Nodus: Format File | — | Format with `nodus fmt` |
 | Nodus: Debug File | `Ctrl+Alt+D` | Launch the DAP debugger |
 
-All commands are also available via right-click on a `.nd` file and the Command Palette (`Ctrl+Shift+P`).
+All three are in the editor's right-click menu for a `.nd` file and in the Command Palette (`Ctrl+Shift+P`); Run File and Debug File are also buttons in the editor title bar.
 
 ## Configuration
 
@@ -71,6 +74,7 @@ Type the prefix and press `Tab`:
 | `let` | Variable declaration |
 | `workflow` | Workflow DSL block |
 | `goal` | Goal DSL block |
+| `goalover` | Goal with a stopping condition over a workflow |
 | `step` | Step definition |
 | `stepafter` | Step with dependency (`after`) |
 | `stepwith` | Step with retry/timeout options |

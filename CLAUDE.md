@@ -53,7 +53,7 @@ CHANGELOG entries record per keyword.
 `package.json` (`version`) is the only source. `package-lock.json` repeats it and is
 updated by npm. The published version is recorded in the language repo's
 `tools/consumers.json` (`published`); update it there after a publish. The README's
-"Status" line also names a version (and has gone stale).
+"Status" line also names a version: update it at each publish.
 
 ## Release (VS Code Marketplace)
 
@@ -75,8 +75,8 @@ updated by npm. The published version is recorded in the language repo's
    `filterType 7`, value `MasterplanInfiniteWeave.nodus-lang`; latest is `versions[0]`.
 5. Then tag `vX.Y.Z` and create the GitHub release, and update `published` (and the
    fingerprint, if keywords changed) in the language repo's `tools/consumers.json`.
-   Only `v0.1.0` is tagged today; 0.1.1 to 0.1.6 were published without tags, and
-   `CHANGELOG.md` has no entries for 0.1.4 or 0.1.5.
+   Only `v0.1.0` is tagged today; 0.1.1 to 0.1.6 were published without tags. The
+   0.1.4 and 0.1.5 `CHANGELOG.md` entries were reconstructed from git log afterwards.
 
 The one open Dependabot alert (`minimatch`, inside `vsce` 4.1.0) is **decided: it stays
 open**. It is packaging-time only, and clearing it means pinning `vsce` back to 3.9.1.
