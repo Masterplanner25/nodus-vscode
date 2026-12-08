@@ -1,6 +1,6 @@
 # Nodus Language Support
 
-> **Status:** v0.1.6 — published on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=MasterplanInfiniteWeave.nodus-lang).
+> **Status:** v0.1.7 — published on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=MasterplanInfiniteWeave.nodus-lang).
 
 VS Code extension for [Nodus](https://github.com/Masterplanner25/Nodus) — a workflow and scripting language for AI-native applications.
 
