@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.1.7] — 2026-12-07
+
+A security fix: a file name could run as a command (below). Update from any earlier
+version.
+
 - Security: **a file name can no longer run as a command.** Run File, Format File and
   the `nodus check` diagnostics built a shell command string around the file path. On
   Linux and macOS, opening or saving a `.nd` file whose name contains `'` (with the
