@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- Docs: `SECURITY.md` (what the extension runs and when, Restricted Mode, private
+  reporting) and `CONTRIBUTING.md`, linked from the README. Neither ships in the VSIX.
+
 ## [0.1.6] — 2026-11-04
 
 - Security: update the bundled `brace-expansion` from 2.1.1 to 2.1.7, which fixes

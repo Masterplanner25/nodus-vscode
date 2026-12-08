@@ -95,7 +95,11 @@ open**. It is packaging-time only, and clearing it means pinning `vsce` back to 
 - A commit or PR body with `fix`/`close`/`resolve` before `#N` closes issue N on merge,
   even after "not". Issue numbers in this repo's history are usually nodus-lang's; write
   them as `nodus-lang#N`.
-- `CHANGELOG.md` gets an entry for each release, in the same PR as the change.
+- `CHANGELOG.md` gets an entry under `[Unreleased]` in the same PR as the change; the
+  release PR cuts `[Unreleased]` into the version's dated section (the Marketplace shows
+  the changelog packed into the VSIX, so the cut must land before the build).
+- `SECURITY.md` lists what the extension runs and when. Keep it in step with
+  `src/extension.ts` when a spawn site is added or changed.
 - `Session Handoff Summary.md` at the root is gitignored: local notes on where work
   stopped, replaced each session, never committed.
 - Write files containing backslashes with the editor tools, not shell heredocs.

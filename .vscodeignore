@@ -8,3 +8,6 @@ images/icon.svg
 *.py
 CLAUDE.md
 Session Handoff Summary.md
+SECURITY.md
+CONTRIBUTING.md
+.github/**

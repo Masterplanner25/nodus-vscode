@@ -106,3 +106,10 @@ Nodus `.nd` files are compiled and run by the Nodus VM. The language features:
 - Standard library: `import "std:strings" as strings`
 
 See the [Nodus documentation](https://github.com/Masterplanner25/Nodus) for the full language reference.
+
+## Contributing and security
+
+[CONTRIBUTING.md](https://github.com/Masterplanner25/nodus-vscode/blob/main/CONTRIBUTING.md)
+says how to build, what CI checks, and how changes land. Report vulnerabilities
+privately; [SECURITY.md](https://github.com/Masterplanner25/nodus-vscode/blob/main/SECURITY.md)
+also lists what the extension runs and when.

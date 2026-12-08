@@ -47,7 +47,7 @@ jobs:
                    extension/node_modules/vscode-languageclient/package.json; do
             grep -q " $f\$" contents.txt || { echo "missing from the VSIX: $f"; exit 1; }
           done
-          if grep -E ' extension/(src/|CLAUDE\.md)' contents.txt; then
+          if grep -E ' extension/(src/|\.github/|CLAUDE\.md|SECURITY\.md|CONTRIBUTING\.md)' contents.txt; then
             echo "the VSIX ships files .vscodeignore excludes"
             exit 1
           fi
