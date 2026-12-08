@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # One job, so branch protection requires one check, named `test`.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # actions/checkout v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # actions/setup-node v4.4.0
+        with:
+          # @vscode/vsce 4.x needs Node 22 or later.
+          node-version: '22'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Compile
+        run: npm run compile
+
+      # VS Code loads these as JSON; a syntax error there fails silently in the
+      # editor (no highlighting, no snippets) rather than at build time.
+      - name: The grammar, snippets and language configuration parse
+        run: |
+          for f in syntaxes/nodus.tmLanguage.json snippets/nodus.json language-configuration.json; do
+            node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f"
+            echo "ok: $f"
+          done
+
+      # The VSIX is what the Marketplace serves, so check what it contains.
+      - name: Package, and check the VSIX
+        run: |
+          npx vsce package --out nodus-lang.vsix
+          unzip -l nodus-lang.vsix > contents.txt
+          for f in extension/package.json extension/out/extension.js \
+                   extension/syntaxes/nodus.tmLanguage.json extension/snippets/nodus.json \
+                   extension/language-configuration.json extension/changelog.md \
+                   extension/node_modules/vscode-languageclient/package.json; do
+            grep -q " $f\$" contents.txt || { echo "missing from the VSIX: $f"; exit 1; }
+          done
+          if grep -E ' extension/(src/|CLAUDE\.md)' contents.txt; then
+            echo "the VSIX ships files .vscodeignore excludes"
+            exit 1
+          fi

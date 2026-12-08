@@ -36,8 +36,13 @@ npm run compile     # tsc -p ./ into out/
 npm run package     # compile, then vsce package -> nodus-lang-X.Y.Z.vsix
 ```
 
-**Needs Node 22 or later** (since 0.1.6 moved `@vscode/vsce` to 4.x). There are **no
-tests and no CI** in this repo. After a grammar change, run the language repo's check:
+**Needs Node 22 or later** (since 0.1.6 moved `@vscode/vsce` to 4.x).
+
+**CI** (`.github/workflows/ci.yml`, since 2026-12-07) is one job, `test`, which branch
+protection requires: `npm ci`, compile, parse the grammar, snippets and language
+configuration as JSON, then `vsce package` and check the VSIX ships what the Marketplace
+needs (and not `src/` or `CLAUDE.md`). It does **not** check keyword coverage: that test
+lives in the language repo. After a grammar change, run it:
 
 ```powershell
 cd "C:\dev\Coding Language"
@@ -83,8 +88,9 @@ open**. It is packaging-time only, and clearing it means pinning `vsce` back to 
 
 ## Repo mechanics
 
-- **Default branch is `main`.** It is not protected, but changes still go through a PR;
-  the user merges. Commit with the
+- **Default branch is `main`, and it is protected**: changes go through a PR, the `test`
+  check must pass on a branch up to date with `main`, admins included, and the user
+  merges. Merged branches are deleted automatically. Commit with the
   `Co-Authored-By: Claude <model you are running> <noreply@anthropic.com>` trailer.
 - A commit or PR body with `fix`/`close`/`resolve` before `#N` closes issue N on merge,
   even after "not". Issue numbers in this repo's history are usually nodus-lang's; write
