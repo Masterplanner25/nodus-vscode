@@ -34,12 +34,13 @@ name `nodus-lang`).
 cd C:\dev\nodus-vscode
 npm run compile     # tsc -p ./ into out/
 npm run package     # compile, then vsce package -> nodus-lang-X.Y.Z.vsix
+npm test            # compile, then node --test out/test/*.test.js
 ```
 
 **Needs Node 22 or later** (since 0.1.6 moved `@vscode/vsce` to 4.x).
 
 **CI** (`.github/workflows/ci.yml`, since 2026-12-07) is one job, `test`, which branch
-protection requires: `npm ci`, compile, parse the grammar, snippets and language
+protection requires: `npm ci`, compile, `npm test`, parse the grammar, snippets and language
 configuration as JSON, then `vsce package` and check the VSIX ships what the Marketplace
 needs (and not `src/` or `CLAUDE.md`). It does **not** check keyword coverage: that test
 lives in the language repo. After a grammar change, run it:
@@ -100,6 +101,10 @@ open**. It is packaging-time only, and clearing it means pinning `vsce` back to 
   the changelog packed into the VSIX, so the cut must land before the build).
 - `SECURITY.md` lists what the extension runs and when. Keep it in step with
   `src/extension.ts` when a spawn site is added or changed.
+- **Nothing is started through a shell.** Every spawn site gets its program and argument
+  list from `src/invocation.ts`; `npm test` fails on `cp.exec`, `sendText` or
+  `shell: true` in `src/extension.ts`. Shell command strings made file names executable
+  before 0.1.7 (and caused #5).
 - `Session Handoff Summary.md` at the root is gitignored: local notes on where work
   stopped, replaced each session, never committed.
 - Write files containing backslashes with the editor tools, not shell heredocs.

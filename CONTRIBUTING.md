@@ -22,7 +22,8 @@ set `nodus.lspCommand`, for example
 
 ## What CI checks
 
-One job, `test` (`.github/workflows/ci.yml`): `npm ci`, compile, parse the grammar,
+One job, `test` (`.github/workflows/ci.yml`): `npm ci`, compile, `npm test` (unit tests
+with Node's built-in runner, `src/test/`), parse the grammar,
 snippets and language configuration as JSON, then package the VSIX and check it holds
 what the Marketplace needs and nothing `.vscodeignore` excludes. Branch protection
 requires it.
@@ -34,6 +35,15 @@ keyword renders as a plain identifier. The check for that lives in the nodus-lan
 repository (`tests/test_keyword_coverage.py`, which reads this checkout), so run it there
 after a grammar change. Most keywords are contextual, so whether to highlight one is a
 judgement: record it in the CHANGELOG entry.
+
+## Running programs
+
+Every place that starts nodus gets the program and its arguments from
+`src/invocation.ts` and passes them as an array (`execFile`, `spawn`, a terminal's
+`shellPath`/`shellArgs`), never as a command string through a shell (`exec`, or
+`sendText` into a terminal). A file path can contain a space, a quote, `$(...)` or `&`;
+a shell reads those as syntax. `npm test` covers `src/invocation.ts` and fails if
+`src/extension.ts` uses `cp.exec`, `sendText` or `shell: true`.
 
 ## Submitting changes
 
