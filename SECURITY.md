@@ -15,8 +15,16 @@ nodus-lang install:
 | A `.nd` file opens (the extension activates) | the language server: `nodus lsp`, or `nodus.lspCommand` if set |
 | A `.nd` file is opened or saved, while the language server is not running | `nodus check <file>` |
 | Nodus: Format File | `nodus fmt <file>` |
-| Nodus: Run File | `nodus run <file>`, typed into a terminal |
+| Nodus: Run File | `nodus run <file>`, as the process of a new terminal (no shell) |
 | Nodus: Debug File, or F5 | `nodus dap` |
+
+None of these goes through a shell: the program is started directly, and the file path
+reaches it as an argument, so no character in a file or folder name can run as a
+command. (Before 0.1.7, Run File, Format File and `nodus check` built shell command
+strings, and on Linux and macOS a file name containing `'`, or on Windows a name
+containing `$(...)` run with Run File in PowerShell, ran as a command.) The one exception
+is a Windows `.bat`/`.cmd` launcher, which only `cmd.exe` can start: every argument is
+then wrapped in double quotes, which a Windows path cannot contain.
 
 `nodus` means the `nodus.executablePath` setting, which defaults to the `nodus` on
 `PATH`. **`nodus.executablePath` and `nodus.lspCommand` choose a program to run**, and a

@@ -44,7 +44,7 @@ All three are in the editor's right-click menu for a `.nd` file and in the Comma
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `nodus.executablePath` | `nodus` | Path to the nodus executable. Use an absolute path if nodus is not on PATH. |
-| `nodus.reuseTerminal` | `false` | Reuse the existing Nodus terminal instead of opening a new one each run. |
+| `nodus.reuseTerminal` | `false` | Close the previous Nodus Run terminal when a new run starts, instead of keeping one terminal per run. |
 | `nodus.lspCommand` | `[]` | Override the language server command. Use to point at a specific Python or dev source. |
 
 ### Custom executable path example

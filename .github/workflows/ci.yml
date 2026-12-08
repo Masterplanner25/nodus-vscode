@@ -27,6 +27,10 @@ jobs:
       - name: Compile
         run: npm run compile
 
+      # src/test/: how nodus is started (no shell, #5), with real processes.
+      - name: Unit tests
+        run: npm test
+
       # VS Code loads these as JSON; a syntax error there fails silently in the
       # editor (no highlighting, no snippets) rather than at build time.
       - name: The grammar, snippets and language configuration parse
@@ -41,13 +45,13 @@ jobs:
         run: |
           npx vsce package --out nodus-lang.vsix
           unzip -l nodus-lang.vsix > contents.txt
-          for f in extension/package.json extension/out/extension.js \
+          for f in extension/package.json extension/out/extension.js extension/out/invocation.js \
                    extension/syntaxes/nodus.tmLanguage.json extension/snippets/nodus.json \
                    extension/language-configuration.json extension/changelog.md \
                    extension/node_modules/vscode-languageclient/package.json; do
             grep -q " $f\$" contents.txt || { echo "missing from the VSIX: $f"; exit 1; }
           done
-          if grep -E ' extension/(src/|\.github/|CLAUDE\.md|SECURITY\.md|CONTRIBUTING\.md)' contents.txt; then
+          if grep -E ' extension/(src/|out/test/|\.github/|CLAUDE\.md|SECURITY\.md|CONTRIBUTING\.md)' contents.txt; then
             echo "the VSIX ships files .vscodeignore excludes"
             exit 1
           fi

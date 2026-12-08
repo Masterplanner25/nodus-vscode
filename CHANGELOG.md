@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+- Security: **a file name can no longer run as a command.** Run File, Format File and
+  the `nodus check` diagnostics built a shell command string around the file path. On
+  Linux and macOS, opening or saving a `.nd` file whose name contains `'` (with the
+  language server not running), or formatting it, ran the rest of the name as a shell
+  command; on Windows, Run File in a PowerShell terminal did the same for a name
+  containing `$(...)`. In a trusted workspace, cloning a repository with such a file
+  name was enough. Present since 0.1.0. Every place that starts nodus now passes the
+  program and its arguments without a shell (`src/invocation.ts`).
+- Fixed: **Run File works with a `nodus.executablePath` that contains a space**
+  ([#5](https://github.com/Masterplanner25/nodus-vscode/issues/5)). It was the only
+  command that did not quote it. Run File's terminal now runs nodus directly rather than
+  a shell. `nodus.reuseTerminal` now closes the previous Nodus Run terminal and opens a
+  new one, rather than typing into it.
+- The language server on Windows is started directly rather than through `cmd /c`. A
+  bare `nodus` is found on `PATH` (`nodus.exe`, or a `nodus.cmd` launcher) the way `cmd`
+  would, so a launcher keeps working.
+- Tests: `npm test` runs unit tests for how nodus is started, including real processes
+  given hostile file names, and CI runs them.
+
 - Docs: `SECURITY.md` (what the extension runs and when, Restricted Mode, private
   reporting) and `CONTRIBUTING.md`, linked from the README. Neither ships in the VSIX.
 

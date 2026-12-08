@@ -194,7 +194,7 @@
         "nodus.reuseTerminal": {
           "type": "boolean",
           "default": false,
-          "description": "Reuse an existing 'Nodus Run' terminal instead of creating a new one each time."
+          "description": "Close the previous 'Nodus Run' terminal when Run File opens a new one, instead of keeping each run's terminal."
         },
         "nodus.lspCommand": {
           "type": "array",
@@ -211,7 +211,8 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "package": "npm run compile && vsce package"
+    "package": "npm run compile && vsce package",
+    "test": "npm run compile && node --test \"out/test/*.test.js\""
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

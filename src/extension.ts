@@ -8,6 +8,7 @@ import {
     ServerOptions,
     Trace
 } from 'vscode-languageclient/node';
+import { commandArrayInvocation, Invocation, nodusInvocation, Platform } from './invocation';
 
 let runTerminal: vscode.Terminal | undefined;
 let statusBarItem: vscode.StatusBarItem;
@@ -79,8 +80,12 @@ export function activate(context: vscode.ExtensionContext) {
         createDebugAdapterDescriptor(
             _session: vscode.DebugSession
         ): vscode.DebugAdapterDescriptor {
-            const nodusPath = nodusExecutable();
-            return new vscode.DebugAdapterExecutable(nodusPath, ['dap']);
+            // A .bat/.cmd launcher needs cmd.exe, which DebugAdapterExecutable cannot
+            // be given a verbatim command line for; that case is passed as before.
+            const inv = nodus(['dap']);
+            return inv.verbatimCommandLine
+                ? new vscode.DebugAdapterExecutable(nodusExecutable(), ['dap'])
+                : new vscode.DebugAdapterExecutable(inv.command, inv.args);
         }
     });
 
@@ -99,18 +104,15 @@ function startLanguageServer(context: vscode.ExtensionContext) {
     const config = vscode.workspace.getConfiguration('nodus');
     const lspCommand = config.get<string[]>('lspCommand', []);
 
-    let serverOptions: ServerOptions;
-    if (lspCommand.length > 0) {
-        // User-supplied override — use as-is (supports dev source path)
-        serverOptions = { command: lspCommand[0], args: lspCommand.slice(1) };
-    } else {
-        // Default: spawn installed nodus executable
-        // On Windows, .bat files can't be spawned directly; wrap in cmd /c
-        const nodus = nodusExecutable();
-        serverOptions = process.platform === 'win32'
-            ? { command: 'cmd', args: ['/c', nodus, 'lsp'] }
-            : { command: nodus, args: ['lsp'] };
-    }
+    // `nodus.lspCommand` (supports dev source) or the installed nodus, started without
+    // a shell. Only a Windows .bat/.cmd launcher goes through cmd.exe, spawned here
+    // because the client's own spawn cannot pass a verbatim command line.
+    const inv = lspCommand.length > 0
+        ? commandArrayInvocation(lspCommand, currentPlatform())
+        : nodus(['lsp']);
+    const serverOptions: ServerOptions = inv.verbatimCommandLine
+        ? () => Promise.resolve(cp.spawn(inv.command, inv.args, { windowsVerbatimArguments: true }))
+        : { command: inv.command, args: inv.args };
 
     const outputChannel = vscode.window.createOutputChannel('Nodus Language Server');
 
@@ -171,25 +173,22 @@ async function runFile() {
     await editor.document.save();
 
     const filePath = editor.document.uri.fsPath;
-    const config = vscode.workspace.getConfiguration('nodus');
-    const nodusPath = config.get<string>('executablePath', 'nodus');
-    const reuse = config.get<boolean>('reuseTerminal', false);
+    const reuse = vscode.workspace.getConfiguration('nodus').get<boolean>('reuseTerminal', false);
 
-    if (reuse && runTerminal && !runTerminal.exitStatus) {
-        runTerminal.show();
-    } else {
-        runTerminal = vscode.window.createTerminal({
-            name: 'Nodus Run',
-            cwd: path.dirname(filePath)
-        });
-        runTerminal.show();
+    // The terminal runs nodus itself, not a shell, so nothing is typed or quoted (#5):
+    // the path and the executable reach nodus as arguments, whatever they contain.
+    // Reusing means replacing the previous Nodus Run terminal.
+    if (reuse && runTerminal) {
+        runTerminal.dispose();
     }
-
-    const cmd = process.platform === 'win32'
-        ? `${nodusPath} run "${filePath}"`
-        : `${nodusPath} run '${filePath}'`;
-
-    runTerminal.sendText(cmd);
+    const inv = nodus(['run', filePath]);
+    runTerminal = vscode.window.createTerminal({
+        name: 'Nodus Run',
+        cwd: path.dirname(filePath),
+        shellPath: inv.command,
+        shellArgs: inv.verbatimCommandLine ?? inv.args,
+    });
+    runTerminal.show();
 }
 
 // --- Format ---
@@ -208,14 +207,8 @@ async function formatFile() {
     await editor.document.save();
 
     const filePath = editor.document.uri.fsPath;
-    const config = vscode.workspace.getConfiguration('nodus');
-    const nodusPath = config.get<string>('executablePath', 'nodus');
 
-    const cmd = process.platform === 'win32'
-        ? `"${nodusPath}" fmt "${filePath}"`
-        : `'${nodusPath}' fmt '${filePath}'`;
-
-    cp.exec(cmd, (error, _stdout, stderr) => {
+    execNodus(['fmt', filePath], (error, _stdout, stderr) => {
         if (error) {
             vscode.window.showErrorMessage(
                 `Nodus fmt failed: ${stderr.trim() || error.message}`
@@ -256,6 +249,24 @@ function nodusExecutable(): string {
     return vscode.workspace.getConfiguration('nodus').get<string>('executablePath', 'nodus');
 }
 
+function currentPlatform(): Platform {
+    return { platform: process.platform, env: process.env };
+}
+
+/** How to run `nodus <args...>` with the configured executable (src/invocation.ts). */
+function nodus(args: string[]): Invocation {
+    return nodusInvocation(nodusExecutable(), args, currentPlatform());
+}
+
+/** Run `nodus <args...>` and collect its output. No shell: see src/invocation.ts. */
+function execNodus(
+    args: string[],
+    callback: (error: cp.ExecFileException | null, stdout: string, stderr: string) => void
+) {
+    const inv = nodus(args);
+    cp.execFile(inv.command, inv.args, { windowsVerbatimArguments: !!inv.verbatimCommandLine }, callback);
+}
+
 function lintDocument(document: vscode.TextDocument) {
     if (lspRunning) {
         return; // LSP publishes diagnostics via textDocument/publishDiagnostics
@@ -265,13 +276,8 @@ function lintDocument(document: vscode.TextDocument) {
     }
 
     const filePath = document.uri.fsPath;
-    const nodusPath = nodusExecutable();
 
-    const cmd = process.platform === 'win32'
-        ? `"${nodusPath}" check "${filePath}"`
-        : `'${nodusPath}' check '${filePath}'`;
-
-    cp.exec(cmd, (_error, _stdout, stderr) => {
+    execNodus(['check', filePath], (_error, _stdout, stderr) => {
         if (!stderr.trim()) {
             diagnosticCollection.delete(document.uri);
             return;
