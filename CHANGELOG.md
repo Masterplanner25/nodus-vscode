@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.8] — 2026-12-09
+
+Debugging can pause on the first line or run to the first breakpoint, with nodus-lang 6.5.0.
+
 - Added: **a `stopOnEntry` launch option.** `"stopOnEntry": true` in a `nodus` launch
   configuration pauses on the program's first line; without it, Debug File and `F5` run to
   the first breakpoint. The generated `launch.json` and the configuration snippet include
