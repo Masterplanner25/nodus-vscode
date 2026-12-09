@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Added: **a `stopOnEntry` launch option.** `"stopOnEntry": true` in a `nodus` launch
+  configuration pauses on the program's first line; without it, Debug File and `F5` run to
+  the first breakpoint. The generated `launch.json` and the configuration snippet include
+  it, set to `false`. It needs nodus-lang 6.5.0, whose `nodus dap` stopped pausing at entry
+  on every launch and can debug a file with imports (nodus-lang #1176 and #1179); with an
+  earlier nodus-lang every session pauses on the first line. The README's new Debugging
+  section says so.
+
 ## [0.1.7] — 2026-12-07
 
 A security fix: a file name could run as a command (below). Update from any earlier

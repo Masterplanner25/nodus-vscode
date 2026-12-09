@@ -130,7 +130,8 @@
             "type": "nodus",
             "request": "launch",
             "name": "Debug Nodus File",
-            "program": "${file}"
+            "program": "${file}",
+            "stopOnEntry": false
           }
         ],
         "configurationSnippets": [
@@ -141,7 +142,8 @@
               "type": "nodus",
               "request": "launch",
               "name": "Debug Nodus File",
-              "program": "${file}"
+              "program": "${file}",
+              "stopOnEntry": false
             }
           }
         ],
@@ -159,6 +161,11 @@
               "projectRoot": {
                 "type": "string",
                 "description": "Project root directory for resolving imports."
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Pause on the program's first line. Without it the program runs to the first breakpoint. Needs nodus-lang 6.5.0 or later; with an older nodus-lang every launch pauses on the first line.",
+                "default": false
               }
             }
           }

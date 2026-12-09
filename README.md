@@ -39,6 +39,26 @@ language server, debugger and formatter are the ones in your installed nodus-lan
 
 All three are in the editor's right-click menu for a `.nd` file and in the Command Palette (`Ctrl+Shift+P`); Run File and Debug File are also buttons in the editor title bar.
 
+### Debugging
+
+Debug File and `F5` run the file to the first breakpoint. To pause on its first line
+instead, add `"stopOnEntry": true` to the configuration in `.vscode/launch.json`:
+
+```json
+{
+  "type": "nodus",
+  "request": "launch",
+  "name": "Debug Nodus File",
+  "program": "${file}",
+  "stopOnEntry": true
+}
+```
+
+This needs nodus-lang 6.5.0 or later. With an earlier nodus-lang, every debug session
+pauses on the first line whatever `stopOnEntry` says, and a file that imports anything
+cannot be debugged (it stops with `Undefined variable`). Upgrade with
+`pip install --upgrade nodus-lang`.
+
 ## Configuration
 
 | Setting | Default | Description |
